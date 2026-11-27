@@ -11,7 +11,7 @@
  * UDP path: fire-and-forget (heartbeat, typing, hover pulses, emoji).
  */
 
-const CURRENCY = "$";                 // change to "RM", "₩", ... (amounts are in 1/100 units)
+const CURRENCY = "₩";                 // Korean won: whole numbers only, no cents
 const RETRY_MS = 3000;
 const MAX_TRIES = 8;
 
@@ -39,16 +39,15 @@ function uid() {                      // crypto.randomUUID() needs HTTPS; this w
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function fmt(cents) {                 // integer maths only
-  const whole = Math.floor(cents / 100);
-  return CURRENCY + whole.toLocaleString("en-US") + "." + String(cents % 100).padStart(2, "0");
+function fmt(won) {                   // whole won, e.g. ₩24,000
+  return CURRENCY + Math.round(won).toLocaleString("ko-KR");
 }
 
-function parsePrice(text) {           // "24", "24.5", "24.50" -> cents, or null
-  const m = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(text.trim());
-  if (!m) return null;
-  const cents = parseInt(m[1], 10) * 100 + parseInt((m[2] || "0").padEnd(2, "0"), 10);
-  return cents > 0 ? cents : null;
+function parsePrice(text) {           // "24000" or "24,000" -> 24000, or null
+  const clean = text.trim().replace(/,/g, "");
+  if (!/^\d{1,9}$/.test(clean)) return null;
+  const won = parseInt(clean, 10);
+  return won > 0 ? won : null;
 }
 
 function hue(name) {
@@ -341,20 +340,24 @@ function renderTotals() {
     const p = s.per_person[name];
     const debts = Object.entries(p.owes || {});
     box.append(h("div", { class: "t-person" },
-      h("div", { class: "t-row" }, h("span", { class: "name" }, name), h("span", {}, "pays " + fmt(p.owes_total_cents || 0))),
+      h("div", { class: "t-row" }, h("span", { class: "name" }, name),
+        h("span", {}, debts.length ? "pays " + fmt(p.owes_total_cents) : "pays " + fmt(0))),
       debts.map(([payer, cents]) =>
         h("div", { class: "t-row owe" }, h("span", {}, "→ to " + payer), h("span", {}, fmt(cents)))),
       p.gets_back_cents ? h("div", { class: "t-row back" }, h("span", {}, "← gets back"), h("span", {}, fmt(p.gets_back_cents))) : null,
-      h("div", { class: "detail" }, `share of meal ${fmt(p.total_cents)} (food ${fmt(p.items_cents)}, tax ${fmt(p.tax_cents)}, tip ${fmt(p.tip_cents)})`)));
+      h("div", { class: "detail" }, `share of meal ${fmt(p.total_cents)} (food ${fmt(p.items_cents)}, tax ${fmt(p.tax_cents)}, tip ${fmt(p.tip_cents)})` +
+        (debts.length ? "" : p.total_cents ? ", all from dishes they added" : ""))));
   }
   box.append(
     h("div", { class: "t-row sub" }, h("span", {}, "Subtotal"), h("span", {}, fmt(s.subtotal_cents))),
     h("div", { class: "t-row sub" }, h("span", {}, "Tax"), h("span", {}, fmt(s.tax_cents))),
     h("div", { class: "t-row sub" }, h("span", {}, "Tip"), h("span", {}, fmt(s.tip_cents))),
     h("div", { class: "t-row grand" }, h("span", {}, "Bill total"), h("span", {}, fmt(s.total_cents))));
+  const shareSum = names.reduce((acc, n) => acc + s.per_person[n].total_cents, 0);
   const owed = names.reduce((acc, n) => acc + (s.per_person[n].owes_total_cents || 0), 0);
   const back = names.reduce((acc, n) => acc + (s.per_person[n].gets_back_cents || 0), 0);
-  box.append(h("p", { class: "t-check" }, owed === back ? "Every payment owed is received, to the cent." : "Mismatch: the numbers do not add up!"));
+  const ok = shareSum === s.total_cents && owed === back;
+  box.append(h("p", { class: "t-check" }, ok ? "Shares add up to the total, and every payment owed is received, to the won." : "Mismatch: the numbers do not add up!"));
 }
 
 function renderPoll() {
@@ -438,7 +441,7 @@ function resetForm() {
 function startEdit(item) {
   editingId = item.id;
   $("itemName").value = item.name;
-  $("itemPrice").value = `${Math.floor(item.price_cents / 100)}.${String(item.price_cents % 100).padStart(2, "0")}`;
+  $("itemPrice").value = String(item.price_cents);
   selectedSharers = new Set(item.shared_by);
   lastRender.sharers = null;
   $("btnSave").textContent = "Save changes";
