@@ -459,7 +459,7 @@ $("itemForm").addEventListener("submit", (e) => {
   const price = parsePrice($("itemPrice").value);
   const sharers = state ? state.members.filter((n) => selectedSharers.has(n)) : [];
   if (!name) { err.textContent = "Give the dish a name."; return; }
-  if (price === null) { err.textContent = "Enter a price like 24 or 24.50."; return; }
+  if (price === null) { err.textContent = "Enter a price in won, like 15000 or 15,000."; return; }
   if (!sharers.length) { err.textContent = "Pick at least one person who shares this dish."; return; }
   if (editingId) sendTcp({ type: "EDIT_ITEM", item_id: editingId, name, price_cents: price, shared_by: sharers });
   else sendTcp({ type: "ADD_ITEM", name, price_cents: price, shared_by: sharers });
