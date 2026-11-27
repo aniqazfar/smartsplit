@@ -352,7 +352,7 @@ function renderTotals() {
     h("div", { class: "t-row sub" }, h("span", {}, "Subtotal"), h("span", {}, fmt(s.subtotal_cents))),
     h("div", { class: "t-row sub" }, h("span", {}, "Tax"), h("span", {}, fmt(s.tax_cents))),
     h("div", { class: "t-row sub" }, h("span", {}, "Tip"), h("span", {}, fmt(s.tip_cents))),
-    h("div", { class: "t-row grand" }, h("span", {}, "Bill total"), h("span", {}, fmt(s.total_cents))));
+    h("div", { class: "t-row grand" }, h("span", {}, "Total"), h("span", {}, fmt(s.total_cents))));
   const shareSum = names.reduce((acc, n) => acc + s.per_person[n].total_cents, 0);
   const owed = names.reduce((acc, n) => acc + (s.per_person[n].owes_total_cents || 0), 0);
   const back = names.reduce((acc, n) => acc + (s.per_person[n].gets_back_cents || 0), 0);
