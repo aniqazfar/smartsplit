@@ -196,3 +196,6 @@ aside { position: sticky; top: 16px; display: grid; gap: 22px; }
 
 body.locked .item-form, body.locked .rates { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.t-row.owe { font-size: .9rem; padding-left: 10px; }
+.t-row.back { font-size: .9rem; padding-left: 10px; color: var(--ok); }
