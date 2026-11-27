@@ -11,7 +11,7 @@
  * UDP path: fire-and-forget (heartbeat, typing, hover pulses, emoji).
  */
 
-const CURRENCY = "₩";                 // Korean won: whole numbers only, no cents
+const CURRENCY = "₩";                // Korean won: whole numbers only, no cents
 const RETRY_MS = 3000;
 const MAX_TRIES = 8;
 
