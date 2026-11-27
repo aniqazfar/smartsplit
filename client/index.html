@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartSplit</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<section id="landing" class="landing">
+  <div class="landing-card">
+    <h1 class="brand">SmartSplit</h1>
+    <p class="tagline">Split the bill to the cent. Settle where to eat. Everyone sees it live.</p>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="20" autocomplete="nickname" placeholder="e.g. Aniq">
+    <label for="roomCode">Room code</label>
+    <input id="roomCode" maxlength="12" placeholder="e.g. K7M2QX" autocapitalize="characters">
+    <div class="row">
+      <button id="btnJoin" class="primary">Join room</button>
+      <button id="btnCreate">Start a new room</button>
+    </div>
+    <p id="landingError" class="error" role="alert"></p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <h1 class="brand small">SmartSplit</h1>
+    <button id="copyLink" class="room-chip" title="Copy invite link">
+      Room <strong id="roomLabel"></strong>
+    </button>
+    <span id="conn" class="conn">connecting</span>
+    <div id="presence" class="presence" aria-label="People in this room"></div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section class="block">
+        <h2>What did we order?</h2>
+        <table class="items">
+          <thead>
+            <tr><th>Dish</th><th class="num">Price</th><th>Shared by</th><th>Added by</th><th></th></tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+
+        <form id="itemForm" class="item-form" autocomplete="off">
+          <div class="fields">
+            <input id="itemName" maxlength="60" placeholder="Dish name" aria-label="Dish name">
+            <input id="itemPrice" inputmode="decimal" placeholder="Price, e.g. 24.00" aria-label="Price">
+          </div>
+          <div id="sharers" class="sharers" aria-label="Who shares this dish"></div>
+          <div class="row">
+            <button id="btnSave" class="primary" type="submit">Add dish</button>
+            <button id="btnCancel" type="button" hidden>Cancel edit</button>
+            <span id="typing" class="typing" aria-live="polite"></span>
+          </div>
+          <p id="formError" class="error" role="alert"></p>
+        </form>
+      </section>
+
+      <section class="block">
+        <h2>Where should we eat?</h2>
+        <div id="pollOptions" class="poll"></div>
+        <div class="row">
+          <input id="optLabel" maxlength="40" placeholder="Add a place or activity" aria-label="New poll option">
+          <button id="btnAddOpt">Add option</button>
+        </div>
+        <div class="reactions" aria-label="Quick reactions">
+          <button class="emoji" data-emoji="👍" aria-label="Thumbs up">👍</button>
+          <button class="emoji" data-emoji="🔥" aria-label="Fire">🔥</button>
+          <button class="emoji" data-emoji="😋" aria-label="Yum">😋</button>
+          <button class="emoji" data-emoji="🤔" aria-label="Thinking">🤔</button>
+          <span class="hint">Reactions and hover glows travel over UDP and may be lost.</span>
+        </div>
+        <div id="feed" class="feed" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="receipt" id="receipt">
+        <h2 class="receipt-title">The bill</h2>
+        <div class="rates">
+          <label>Tax %<input id="taxPct" type="number" min="0" max="100" step="0.1" value="0"></label>
+          <label>Tip %<input id="tipPct" type="number" min="0" max="100" step="0.1" value="0"></label>
+        </div>
+        <div id="totals"></div>
+        <p id="lockedBanner" class="locked-banner" hidden>Locked. The server now rejects every change to the bill.</p>
+        <button id="lockBtn" class="lock">Lock the total</button>
+      </section>
+
+      <section class="inspector">
+        <div class="inspector-head">
+          <h2>Protocol inspector</h2>
+          <label class="check"><input type="checkbox" id="showHb"> show heartbeats</label>
+        </div>
+        <div id="stats" class="stats"></div>
+        <ul id="log" class="log"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

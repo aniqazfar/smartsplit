@@ -1,0 +1,27 @@
+# One command:  docker compose up --build   ->  http://localhost:8080
+services:
+  ledger:                       # TCP, reliable money path
+    build: .
+    command: python -m server.tcp_ledger
+    ports:
+      - "9000:9000"
+
+  presence:                     # UDP, fast and lossy presence path
+    build: .
+    command: python -m server.udp_presence
+    environment:
+      UDP_DROP_RATE: ${UDP_DROP_RATE:-0}     # try: UDP_DROP_RATE=0.3 docker compose up
+    ports:
+      - "9001:9001/udp"
+
+  gateway:                      # WebSocket <-> TCP/UDP bridge + web UI
+    build: .
+    command: python -m server.gateway
+    environment:
+      LEDGER_HOST: ledger
+      PRESENCE_HOST: presence
+    depends_on:
+      - ledger
+      - presence
+    ports:
+      - "8080:8080"
