@@ -336,19 +336,25 @@ function renderTotals() {
   box.replaceChildren();
   const names = Object.keys(s.per_person);
   if (!names.length) { box.append(h("p", { class: "t-empty" }, "Nothing to split yet.")); return; }
+  // Whoever added a dish paid for it, so each person pays the dish-adders back.
   for (const name of names) {
     const p = s.per_person[name];
+    const debts = Object.entries(p.owes || {});
     box.append(h("div", { class: "t-person" },
-      h("div", { class: "t-row" }, h("span", { class: "name" }, name), h("span", {}, fmt(p.total_cents))),
-      h("div", { class: "detail" }, `food ${fmt(p.items_cents)}, tax ${fmt(p.tax_cents)}, tip ${fmt(p.tip_cents)}`)));
+      h("div", { class: "t-row" }, h("span", { class: "name" }, name), h("span", {}, "pays " + fmt(p.owes_total_cents || 0))),
+      debts.map(([payer, cents]) =>
+        h("div", { class: "t-row owe" }, h("span", {}, "→ to " + payer), h("span", {}, fmt(cents)))),
+      p.gets_back_cents ? h("div", { class: "t-row back" }, h("span", {}, "← gets back"), h("span", {}, fmt(p.gets_back_cents))) : null,
+      h("div", { class: "detail" }, `share of meal ${fmt(p.total_cents)} (food ${fmt(p.items_cents)}, tax ${fmt(p.tax_cents)}, tip ${fmt(p.tip_cents)})`)));
   }
   box.append(
     h("div", { class: "t-row sub" }, h("span", {}, "Subtotal"), h("span", {}, fmt(s.subtotal_cents))),
     h("div", { class: "t-row sub" }, h("span", {}, "Tax"), h("span", {}, fmt(s.tax_cents))),
     h("div", { class: "t-row sub" }, h("span", {}, "Tip"), h("span", {}, fmt(s.tip_cents))),
-    h("div", { class: "t-row grand" }, h("span", {}, "Total"), h("span", {}, fmt(s.total_cents))));
-  const sum = names.reduce((acc, n) => acc + s.per_person[n].total_cents, 0);
-  box.append(h("p", { class: "t-check" }, sum === s.total_cents ? "Shares add up to the total, to the cent." : "Mismatch: shares do not add up!"));
+    h("div", { class: "t-row grand" }, h("span", {}, "Bill total"), h("span", {}, fmt(s.total_cents))));
+  const owed = names.reduce((acc, n) => acc + (s.per_person[n].owes_total_cents || 0), 0);
+  const back = names.reduce((acc, n) => acc + (s.per_person[n].gets_back_cents || 0), 0);
+  box.append(h("p", { class: "t-check" }, owed === back ? "Every payment owed is received, to the cent." : "Mismatch: the numbers do not add up!"));
 }
 
 function renderPoll() {
