@@ -12,8 +12,6 @@ It is built to show **why TCP and UDP both exist**, using each where it fits:
 | Dishes, tax/tip, lock total, poll options and votes | **TCP** | Money must never be lost, duplicated or reordered |
 | Heartbeat, "is typing", hover glow, emoji reactions, presence | **UDP** | Stale after a second, so a dropped packet is fine and a retransmit would only add lag |
 
-> `[ screenshot or demo GIF goes here: docs/demo.gif ]`
-
 ## Architecture
 
 ```mermaid
